@@ -89,7 +89,8 @@ Photos (Nov 8):
 - [x] Flash the Pi, set up kiosk mode. Done Nov 9: flashed on the Windows PC with a USB card reader (the Mac needs admin rights to write cards). Raspberry Pi OS Trixie 64-bit, hostname `mirror`, SSH by key from the Mac. `deploy.sh` and `setup-pi.sh --rotate 0` ran cleanly, and after a reboot the mirror page came up full screen on a TV. Still to do: rerun `setup-pi.sh` with `--rotate 90` once the Pi drives the panel. Rebooting and setup need the Pi password (sudo asks for it).
 - [ ] Build the portal. First version started Nov 7 in `portal/`.
 - [ ] Spotify: create the developer app, put its Client ID in `portal/config.json`, run `spotify.py login` (steps in `portal/README.md`).
-- [ ] Mirror speakers: `setup-pi.sh` installs raspotify as "Mirror". Audio path decided Nov 8: the controller has a 4-pin speaker socket, so move the Mirror's speaker plugs to it and set raspotify's `LIBRESPOT_DEVICE` to the Pi's HDMI output.
+- [x] Mirror speakers, working Nov 21: JST PH 2.0 plug in the controller's SPEAKER socket, Wago connectors to each speaker's orange/black pair, red/blue taped off. Left and right are on the correct sides. On the Pi, the default sound output is HDMI (`wpctl set-default`, 30% volume), and raspotify uses `LIBRESPOT_DEVICE="hdmi:CARD=vc4hdmi0,DEV=0"`. The controller has its own volume on its keypad.
+- Nov 21: Spotify Connect through raspotify connects but every track fails ("error audio key 0 1 ... Service unavailable"). This is Spotify refusing librespot's key requests, an open upstream bug (librespot #1649), not our setup. Workaround: `portal/setup-airplay.sh` installs shairport-sync 4.3.7 as an AirPlay speaker "Mirror" on the same HDMI output. Play from the iPhone and pick Mirror under AirPlay.
 
 ## Panel facts from the datasheet (datasheets/DV430FHM-NN0-BOE.pdf, same panel family as our NN5)
 - Panel input CN1 is a 51-pin LVDS connector, 2 channels, 8-bit (Table 5).

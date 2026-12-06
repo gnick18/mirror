@@ -103,5 +103,7 @@ The remote's Ring light switch turns the edge of the screen solid white, as brig
    - installs raspotify as a Spotify speaker named after `spotify.device` ("Mirror"). Use `--no-spotify` to skip it.
 5. If the picture comes out upside down, run `bash setup-pi.sh --rotate 270` and reboot.
 6. For the speakers, set `LIBRESPOT_DEVICE` in `/etc/raspotify/conf` once you know the audio path (list the choices with `librespot --device ?`), then run `sudo systemctl restart raspotify`.
+   On our Mirror the speakers hang off the controller board, which gets its sound over HDMI, so the device is `hdmi:CARD=vc4hdmi0,DEV=0`.
+7. AirPlay: `bash setup-airplay.sh` installs shairport-sync as an AirPlay speaker named "Mirror" on the same HDMI output. As of Nov 2026 Spotify refuses librespot's audio keys (every track fails with "error audio key 0 1", [librespot #1649](https://github.com/librespot-org/librespot/issues/1649)), so playing from the phone over AirPlay is the way to get music on the mirror. It works for any app, not just Spotify. raspotify can stay installed for when that's fixed.
 
 After a code or config change on the Mac, run `portal/deploy.sh <user>@mirror.local` again. It restarts the server, and the mirror page reloads itself. Server logs are in `journalctl -u mirror-portal`.

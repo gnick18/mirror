@@ -73,6 +73,27 @@ mkdir -p "$HOME/.config/labwc"
 # labwc, the Pi's desktop, runs this file when it starts.
 echo "$PORTAL/kiosk.sh $ROTATE &" > "$HOME/.config/labwc/autostart"
 
+step "Hide the mouse pointer"
+# The page hides the pointer with CSS, but only once it moves, so labwc parks it in a corner and
+# hides it whenever Chromium opens. labwc reads only one rc.xml, so start from the system one.
+RC="$HOME/.config/labwc/rc.xml"
+[ -f "$RC" ] || cp /etc/xdg/labwc/rc.xml "$RC"
+if ! grep -q HideCursor "$RC"; then
+  python3 - "$RC" <<'EOF'
+import sys
+p = sys.argv[1]
+s = open(p).read()
+rule = """    <!-- Mirror kiosk: park the pointer in the corner and hide it when Chromium opens -->
+    <windowRule identifier="chromium*">
+      <action name="WarpCursor" to="output" x="-1" y="-1" />
+      <action name="HideCursor" />
+    </windowRule>
+  </windowRules>"""
+s = s.replace("  </windowRules>", rule, 1) if "</windowRules>" in s else s.replace("</openbox_config>", "  <windowRules>\n" + rule + "\n</openbox_config>")
+open(p, "w").write(s)
+EOF
+fi
+
 if [ "$SPOTIFY" = 1 ]; then
   step "Spotify speaker (raspotify)"
   dpkg -s raspotify >/dev/null 2>&1 || curl -sL https://dtcooper.github.io/raspotify/install.sh | sh
